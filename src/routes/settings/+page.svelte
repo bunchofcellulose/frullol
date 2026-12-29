@@ -80,10 +80,10 @@
 	<h2>Android widget</h2>
 	<div>
 		<p class="max-w-[36rem]">
-			Integrals on your Home screen, with new ones every four hours. Tap one to open it here. It needs the Claude
-			app and Android 12 or later.
+			An integral on your Home screen, with a new one every four hours. Tap it to open it here. Resize it to one row
+			tall and as wide as you like. It needs the Claude app and Android 12 or later.
 		</p>
-		<img src="/widget.svg" alt="The widget, with two integrals" width="374" height="204" class="mt-3 h-auto max-w-full rounded-3xl border" />
+		<img src="/widget.svg" alt="The widget, one integral in a single row" width="269" height="99" class="mt-3 h-auto max-w-full rounded-3xl border" />
 		<div class="mt-3"><a class="btn" href="https://claude.ai/artifact/FenQ8qGzYt44EB7hfvQhhT">Get the widget</a></div>
 	</div>
 </section>

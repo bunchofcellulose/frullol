@@ -4,9 +4,9 @@ Integration bee practice. 6,767 integrals from the integration workbook. https:/
 
 ## Android widget
 
-<img src="static/widget.svg" alt="The widget, with two integrals" width="374">
+<img src="static/widget.svg" alt="The widget, one integral in a single row" width="269">
 
-Integrals on your Home screen, with new ones every four hours. Tap one to open it in Frullol. It needs the Claude app and Android 12 or later: open [the widget](https://claude.ai/artifact/FenQ8qGzYt44EB7hfvQhhT) on your phone and tap Add to home screen. Its source is in `widget/`.
+An integral on your Home screen, with a new one every four hours. Tap it to open it in Frullol. Resize it to one row tall and as wide as you like. It needs the Claude app and Android 12 or later: open [the widget](https://claude.ai/artifact/FenQ8qGzYt44EB7hfvQhhT) on your phone and tap Add to home screen. Its source is in `widget/`.
 
 ## Development
 
