@@ -2,7 +2,7 @@
 	import Fit from '$lib/Fit.svelte';
 	import { mixed } from '$lib/tex';
 
-	type Section = { title: string; groups: { title: string; f: string[] }[] };
+	type Section = { title: string; groups: { title: string; f: string[]; p?: string[] }[] };
 	let { data } = $props();
 	const sections = $derived(data.sections as Section[]);
 </script>
@@ -20,6 +20,11 @@
 			{#each s.groups as g (g.title)}
 				<div class="min-w-0">
 					<h3 class="text-muted">{@html mixed(g.title)}</h3>
+					{#if g.p}
+						<ul class="mt-2 grid max-w-[68ch] list-disc gap-1.5 pl-5 marker:text-muted">
+							{#each g.p as p, j (j)}<li>{@html mixed(p)}</li>{/each}
+						</ul>
+					{/if}
 					<ul class="mt-2 grid gap-x-10 gap-y-1.5 md:grid-cols-2">
 						{#each g.f as f, j (j)}<li class="min-w-0"><Fit s={f} min={0.7} /></li>{/each}
 					</ul>

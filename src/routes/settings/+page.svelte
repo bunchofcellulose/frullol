@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { ID } from '$lib/analytics';
 	import { store } from '$lib/store.svelte';
 	import { themes } from '$lib/themes';
 
@@ -93,6 +94,7 @@
 	<div>
 		<p class="max-w-[36rem]">
 			Your progress is stored in this browser only. Export it to keep a copy or move it to another device.
+			{#if ID}Visits are counted with Google Analytics.{/if}
 		</p>
 		<div class="mt-3 flex flex-wrap gap-2">
 			<button class="btn" onclick={save}>Export</button>

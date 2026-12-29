@@ -1,6 +1,6 @@
 # Frullol
 
-Integration bee practice. 6,767 integrals from the integration workbook. https://frullol.vercel.app
+Integration bee practice. 7,375 integrals. https://frullol.vercel.app
 
 ## Android widget
 

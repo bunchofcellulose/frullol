@@ -149,7 +149,7 @@
 	</form>
 	<p class="num mt-2 text-muted">
 		{paper.n.length} integral{paper.n.length === 1 ? '' : 's'}{paper.n.length < paper.of
-			? `. The original has ${paper.of}; the rest are not in the workbook`
+			? `. The original has ${paper.of}; the rest are not on this site`
 			: ''}.
 		{#if paper.url}<a class="link" href={paper.url} target="_blank" rel="noreferrer">Source</a>{/if}
 	</p>

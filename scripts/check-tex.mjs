@@ -21,7 +21,7 @@ load('integrals').forEach((x, i) => {
 	else tex(`${i + 1} answer`, x.a);
 	if (x.c) mixed(`${i + 1} condition`, x.c);
 });
-for (const s of load('reference')) for (const g of s.groups) { mixed(g.title, g.title); g.f.forEach((f) => tex(g.title, f)); }
+for (const s of load('reference')) for (const g of s.groups) { mixed(g.title, g.title); g.f.forEach((f) => tex(g.title, f)); g.p?.forEach((p) => mixed(g.title, p)); }
 console.log(`${n} formulas, ${bad.length} failed, ${warnings.size} warnings`);
 bad.slice(0, 40).forEach((b) => console.log(b));
 [...warnings].slice(0, 15).forEach((b) => console.log(b));

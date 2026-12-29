@@ -9,9 +9,8 @@
 <svelte:head><title>Sources | Frullol</title></svelte:head>
 <h1>Sources</h1>
 <p class="mt-2 max-w-[36rem]">
-	The integrals come from the
-	<a class="link" href="/integration-workbook.pdf" target="_blank">integration workbook</a> (PDF, 371 pages),
-	which was put together from the places below. {papers.length} past papers can be sat as
+	The integrals come from the places below. 6,767 of them are also in the
+	<a class="link" href="/integration-workbook.pdf" target="_blank">integration workbook</a> (PDF, 371 pages). {papers.length} past papers can be sat as
 	<a class="link" href="/mock">mocks</a>.
 </p>
 

@@ -3,8 +3,10 @@
 	import '@fontsource/libertinus-serif/latin-400.css';
 	import '@fontsource/libertinus-serif/latin-ext-400.css';
 	import '../app.css';
+	import { onMount } from 'svelte';
 	import { afterNavigate } from '$app/navigation';
 	import { page } from '$app/state';
+	import { analytics } from '$lib/analytics';
 	import FieldError from '$lib/FieldError.svelte';
 	import Logo from '$lib/Logo.svelte';
 	import { store } from '$lib/store.svelte';
@@ -20,6 +22,7 @@
 		['/settings', 'Settings']
 	];
 	let open = $state(false);
+	onMount(analytics);
 	afterNavigate(() => (open = false));
 	const here = (href: string) =>
 		href === '/' ? page.url.pathname === '/' : page.url.pathname.startsWith(href);
