@@ -1,7 +1,7 @@
 /** Rating arithmetic. No browser or data dependencies, so it can be tested on its own. */
 
 export type Attempt = {
-	/** entry number in the workbook, from 1 */
+	/** number in the order of difficulty, from 1 */
 	n: number;
 	ok: boolean;
 	/** time taken in ms, when it was timed */
@@ -9,15 +9,25 @@ export type Attempt = {
 	at: number;
 };
 
-/** Number of integrals in the workbook. */
+/** Number of integrals. */
 export const TOTAL = 6767;
 export const START = 1200;
-export const PLACEMENT = 10;
-const K_PLACEMENT = 240;
+/** The user's own rating moves faster over this many integrals. */
+export const SETTLING = 10;
+const K_SETTLING = 240;
 const K = 40;
 
-/** An integral's rating is proportional to the log of its place in the workbook, to the nearest 50. */
-export const ratingOf = (n: number) => Math.round(6 * Math.log(n)) * 50;
+const MIDDLE = 1736;
+const SPREAD = 300;
+const EASY_END = 300;
+const HARD_END = 30;
+/**
+ * An integral's rating, to the nearest 50, from its place in the order of difficulty. It is the log of
+ * how many are easier over how many are harder, so ratings are close together in the middle, where most
+ * integrals are alike, and far apart at the hard end. The two added numbers keep the ends finite.
+ */
+export const ratingOf = (n: number, total = TOTAL) =>
+	Math.round((MIDDLE + SPREAD * Math.log((n + EASY_END) / (total + HARD_END - n))) / 50) * 50;
 
 export const chance = (user: number, integral: number) =>
 	1 / (1 + 10 ** ((integral - user) / 400));
@@ -48,7 +58,7 @@ export function replay(log: Attempt[]): Record_ {
 			deltas.push(0);
 			return;
 		}
-		const k = history.length < PLACEMENT ? K_PLACEMENT : K;
+		const k = history.length < SETTLING ? K_SETTLING : K;
 		const before = Math.round(rating);
 		rating = Math.max(0, rating + k * ((a.ok ? 1 : 0) - chance(rating, ratingOf(a.n))));
 		const delta = Math.round(rating) - before;
@@ -80,9 +90,9 @@ export function pick(
 		if (!s.last && logLength - 1 - s.lastIndex >= RETRY_AFTER && !skip.has(n)) due.push(n);
 	if (due.length && random() < RETRY_SHARE) return choose(due);
 
-	const placing = r.rated < PLACEMENT;
-	const below = placing ? 60 : 147;
-	const above = placing ? 60 : 0;
+	const settling = r.rated < SETTLING;
+	const below = settling ? 60 : 147;
+	const above = settling ? 60 : 0;
 	const fresh: number[] = [];
 	for (let n = 1; n <= total; n++) if (!r.seen.has(n) && !skip.has(n)) fresh.push(n);
 	if (!fresh.length) {

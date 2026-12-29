@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { goto, replaceState } from '$app/navigation';
 	import { page } from '$app/state';
-	import { papers } from '$lib/data';
+	import { link, papers } from '$lib/data';
 	import Question from '$lib/Question.svelte';
 	import { ratingOf, TOTAL } from '$lib/rating';
 	import SaveButton from '$lib/SaveButton.svelte';
@@ -22,6 +22,7 @@
 	const round = $derived(q.get('round'));
 	const from = $derived(q.get('from') ?? '');
 	const to = $derived(q.get('to') ?? '');
+	const hardFirst = $derived(q.get('sort') === 'hard');
 
 	const found = $derived.by(() => {
 		const lo = from === '' ? -Infinity : Number(from);
@@ -37,7 +38,7 @@
 			if (bee && !wanted.has(n)) continue;
 			out.push(n);
 		}
-		return out;
+		return hardFirst ? out.reverse() : out;
 	});
 	const listed = $derived(page.state.rows ?? PER);
 	const rows = $derived(found.slice(0, listed).map((n) => ({ n, s: statusOf(n) })));
@@ -83,7 +84,7 @@
 	const open = (e: SubmitEvent) => {
 		e.preventDefault();
 		const n = Number(number);
-		if (Number.isInteger(n) && n >= 1 && n <= TOTAL) goto(`/i/${n}`);
+		if (Number.isInteger(n) && n >= 1 && n <= TOTAL) goto(link(n));
 	};
 </script>
 
@@ -112,7 +113,7 @@
 	</div>
 	<div class="num flex items-center gap-2">
 		<span class="text-muted">Rated</span>
-		<input class="field w-18" type="number" min="0" step="50" placeholder="0" aria-label="Lowest rating" value={from} onchange={(e) => set({ from: e.currentTarget.value || null })} />
+		<input class="field w-18" type="number" min="0" step="50" placeholder={String(ratingOf(1))} aria-label="Lowest rating" value={from} onchange={(e) => set({ from: e.currentTarget.value || null })} />
 		<span class="text-muted">to</span>
 		<input class="field w-18" type="number" min="0" step="50" placeholder={String(ratingOf(TOTAL))} aria-label="Highest rating" value={to} onchange={(e) => set({ to: e.currentTarget.value || null })} />
 	</div>
@@ -147,19 +148,28 @@
 			options={[{ value: ANY, label: 'Any round' }, ...rounds.map((x) => ({ value: x, label: x || 'Unnamed' }))]}
 		/>
 	{/if}
+	<Select
+		class="w-full sm:ml-auto sm:w-44"
+		label="Order"
+		showLabel={false}
+		value={hardFirst ? 'hard' : ''}
+		onchange={(v) => set({ sort: v || null })}
+		options={[{ value: '', label: 'Easiest first' }, { value: 'hard', label: 'Hardest first' }]}
+	/>
 </div>
 
 <ul class="mt-5 grid grid-cols-1 gap-x-2 sm:-mx-3 sm:grid-cols-2 min-[60rem]:grid-cols-3">
 	{#each rows as { n, s } (n)}
 		<li class="relative flex min-h-16 items-center gap-3 rounded-lg py-1 can-hover:hover:bg-tint sm:px-3">
 			<div class="num w-12 shrink-0 leading-tight">
-				<a class="after:absolute after:inset-0 after:rounded-lg focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:-outline-offset-2" href="/i/{n}"><span class="sr-only">No. </span>{n}</a>
+				<a class="after:absolute after:inset-0 after:rounded-lg focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:-outline-offset-2" href={link(n)}><span class="sr-only">No. </span>{n}</a>
 				<div class="text-[0.8rem] text-muted"><span class="sr-only">Rating </span>{ratingOf(n)}</div>
 				{#if s !== 'new'}
 					<div class="text-[0.8rem] {s === 'solved' ? 'text-ok' : 'text-bad'}">{s === 'solved' ? 'Solved' : 'Failed'}</div>
 				{/if}
 			</div>
-			<div class="min-w-0 flex-1"><Question {n} /></div>
+			<!-- A link of its own, as formulas lie above the one that covers the row. -->
+			<a class="min-w-0 flex-1" href={link(n)} tabindex="-1" aria-hidden="true"><Question {n} /></a>
 			<div class="relative z-10 -mr-2"><SaveButton {n} /></div>
 		</li>
 	{:else}

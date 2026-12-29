@@ -23,10 +23,16 @@ describe('data', () => {
 });
 
 describe('rating', () => {
-	test('is proportional to the log of the entry number', () => {
-		expect(ratingOf(1)).toBe(0);
-		expect(Math.abs(ratingOf(100) * 2 - ratingOf(10000))).toBeLessThanOrEqual(50);
+	test('never falls as integrals get harder', () => {
 		for (let n = 2; n <= TOTAL; n++) expect(ratingOf(n)).toBeGreaterThanOrEqual(ratingOf(n - 1));
+	});
+	test('spreads the hardest quarter more than any other', () => {
+		const at = (share: number) => ratingOf(Math.max(1, Math.round(share * TOTAL)));
+		const hardest = at(1) - at(0.75);
+		expect(hardest).toBeGreaterThanOrEqual(1200);
+		for (const q of [0, 0.25, 0.5]) expect(at(q + 0.25) - at(q)).toBeLessThan(hardest);
+		expect(at(0)).toBeGreaterThanOrEqual(700);
+		expect(at(1)).toBeLessThanOrEqual(3600);
 	});
 	test('is a multiple of 50', () => {
 		for (let n = 1; n <= TOTAL; n++) expect(ratingOf(n) % 50).toBe(0);
@@ -38,7 +44,7 @@ describe('rating', () => {
 		expect(again.deltas[1]).toBe(0);
 		expect(again.seen.get(500)).toMatchObject({ first: false, last: true, count: 2 });
 	});
-	test('placement moves the rating more than later attempts', () => {
+	test('early attempts move the rating more than later ones', () => {
 		const log = Array.from({ length: 11 }, (_, i) => a(1000 + i, i % 2 === 0));
 		const { deltas } = replay(log);
 		expect(Math.abs(deltas[0])).toBeGreaterThan(100);
@@ -53,7 +59,7 @@ describe('rating', () => {
 	test('settles near the true level of a simulated solver', () => {
 		let seed = 7;
 		const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-		for (const level of [900, 1600, 2300]) {
+		for (const level of [1000, 1600, 2300, 2900]) {
 			const log: Attempt[] = [];
 			for (let i = 0; i < 250; i++) {
 				const n = pick(replay(log), TOTAL, log.length, [], rnd);
@@ -89,8 +95,8 @@ describe('pick', () => {
 	test('works at both ends and when everything has been tried', () => {
 		const low = { ...replay([]), rating: 0, rated: 50 };
 		const high = { ...replay([]), rating: 4000, rated: 50 };
-		expect(pick(low, TOTAL, 50)).toBeLessThan(30);
-		expect(pick(high, TOTAL, 50)).toBeGreaterThan(6000);
+		expect(ratingOf(pick(low, TOTAL, 50))).toBe(ratingOf(1));
+		expect(ratingOf(pick(high, TOTAL, 50))).toBeGreaterThanOrEqual(3000);
 		const all = replay(Array.from({ length: TOTAL }, (_, i) => a(i + 1, true)));
 		const n = pick(all, TOTAL, TOTAL);
 		expect(n >= 1 && n <= TOTAL).toBe(true);

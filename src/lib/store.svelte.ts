@@ -1,4 +1,5 @@
 import { browser } from '$app/environment';
+import { idOf, numberOf } from './data';
 import { pick, replay, TOTAL, type Attempt } from './rating';
 import { applyTheme, themes } from './themes';
 
@@ -22,6 +23,7 @@ export type Mock = {
 	ms: number[];
 	marks: (boolean | null)[];
 };
+/** What is stored and exported. There, integrals go by their ids, everywhere else by their numbers. */
 type Saved = {
 	v: 1;
 	log: Attempt[];
@@ -38,11 +40,12 @@ type Saved = {
 const KEY = 'frullol';
 const MAX_SKIPPED = 100;
 const isNumber = (x: unknown): x is number => typeof x === 'number' && Number.isFinite(x);
-const isEntry = (x: unknown): x is number => Number.isInteger(x) && (x as number) >= 1 && (x as number) <= TOTAL;
+const isEntry = (x: unknown) => numberOf(x) !== undefined;
+const toNumber = (id: unknown) => numberOf(id) as number;
 const list = (x: unknown): any[] => (Array.isArray(x) ? x : []);
 const isMark = (x: unknown) => x === null || typeof x === 'boolean';
 
-/** Keeps the well-formed parts of whatever was stored or imported. */
+/** Keeps the well-formed parts of whatever was stored or imported, and turns ids into numbers. */
 export function clean(x: any): Saved {
 	const m = x?.mock;
 	const mockOk =
@@ -63,23 +66,25 @@ export function clean(x: any): Saved {
 		v: 1,
 		log: list(x?.log)
 			.filter((a) => a && isEntry(a.n) && typeof a.ok === 'boolean' && isNumber(a.at))
-			.map((a) => ({ n: a.n, ok: a.ok, at: a.at, ...(isNumber(a.ms) ? { ms: a.ms } : {}) })),
-		saved: [...new Set(list(x?.saved).filter(isEntry))],
-		mocks: list(x?.mocks).filter(
-			(r) =>
-				r &&
-				isNumber(r.at) &&
-				typeof r.name === 'string' &&
-				isNumber(r.ms) &&
-				Array.isArray(r.items) &&
-				r.items.every((i: any) => i && isEntry(i.n) && isMark(i.ok))
-		),
+			.map((a) => ({ n: toNumber(a.n), ok: a.ok, at: a.at, ...(isNumber(a.ms) ? { ms: a.ms } : {}) })),
+		saved: [...new Set(list(x?.saved).filter(isEntry).map(toNumber))],
+		mocks: list(x?.mocks)
+			.filter(
+				(r) =>
+					r &&
+					isNumber(r.at) &&
+					typeof r.name === 'string' &&
+					isNumber(r.ms) &&
+					Array.isArray(r.items) &&
+					r.items.every((i: any) => i && isEntry(i.n) && isMark(i.ok))
+			)
+			.map((r) => ({ ...r, items: r.items.map((i: any) => ({ ...i, n: toNumber(i.n) })) })),
 		theme: themes.some(([id]) => id === x?.theme) ? x.theme : 'auto',
 		showTimer: x?.showTimer !== false,
 		showKeys: x?.showKeys !== false,
-		cur: isEntry(x?.cur) ? x.cur : null,
-		skipped: list(x?.skipped).filter(isEntry).slice(-MAX_SKIPPED),
-		mock: mockOk ? m : null
+		cur: numberOf(x?.cur) ?? null,
+		skipped: list(x?.skipped).filter(isEntry).map(toNumber).slice(-MAX_SKIPPED),
+		mock: mockOk ? { ...m, n: m.n.map(toNumber) } : null
 	};
 }
 
@@ -105,11 +110,14 @@ class Store {
 	skipped: number[] = [];
 	actions = $state.raw<Action[]>([]);
 
+	private started_ = false;
 	record = $derived(replay(this.log));
 	savedSet = $derived(new Set(this.saved));
 
-	constructor() {
-		if (!browser) return;
+	/** Reads what is stored. Called once, when the integrals have loaded. */
+	init() {
+		if (!browser || this.started_) return;
+		this.started_ = true;
 		this.read(localStorage.getItem(KEY));
 		// Keep tabs in step, so one does not overwrite what another has saved.
 		window.addEventListener('storage', (e) => {
@@ -145,15 +153,15 @@ class Store {
 	private snapshot(): Saved {
 		return {
 			v: 1,
-			log: this.log,
-			saved: this.saved,
-			mocks: this.mocks,
+			log: this.log.map((a) => ({ ...a, n: idOf(a.n) })),
+			saved: this.saved.map(idOf),
+			mocks: this.mocks.map((r) => ({ ...r, items: r.items.map((i) => ({ ...i, n: idOf(i.n) })) })),
 			theme: this.theme,
 			showTimer: this.showTimer,
 			showKeys: this.showKeys,
-			cur: this.cur,
-			skipped: this.skipped,
-			mock: this.mock
+			cur: this.cur && idOf(this.cur),
+			skipped: this.skipped.map(idOf),
+			mock: this.mock && { ...this.mock, n: this.mock.n.map(idOf) }
 		};
 	}
 

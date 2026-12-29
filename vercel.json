@@ -2,5 +2,21 @@
 	"framework": null,
 	"buildCommand": "bun run build",
 	"outputDirectory": "build",
-	"rewrites": [{ "source": "/((?!_app/|data/).*)", "destination": "/index.html" }]
+	"functions": {
+		"api/*.ts": { "includeFiles": "{static/data/integrals.json,static/data/papers.json,api/_lib/libertinus.ttf}" }
+	},
+	"rewrites": [
+		{
+			"source": "/i/:i",
+			"has": [
+				{
+					"type": "header",
+					"key": "user-agent",
+					"value": ".*(facebookexternalhit|Facebot|Twitterbot|Slackbot|Slack-ImgProxy|Discordbot|TelegramBot|LinkedInBot|SkypeUriPreview|redditbot|Applebot|Pinterestbot|Mastodon|Iframely|Embedly|Cardyb|Bluesky|Viber|Notion|Google-PageRenderer|^WhatsApp/).*"
+				}
+			],
+			"destination": "/api/preview?i=:i"
+		},
+		{ "source": "/((?!_app/|data/|api/).*)", "destination": "/index.html" }
+	]
 }

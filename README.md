@@ -16,6 +16,6 @@ An integral on your Home screen, with a new one every four hours. Tap it to open
     bun test         # rating and recommendations
     bun run build    # static site in build/
 
-`node scripts/check-tex.mjs` renders every formula. `node scripts/contrast.mjs` checks the themes.
+`node scripts/check-tex.mjs` renders every formula. `node scripts/contrast.mjs` checks the themes. `bun scripts/check-cards.ts` makes the preview card of every integral, and `bun scripts/site-card.ts` writes the one for the site. The cards of shared links come from `api/`.
 
-An integral's rating is 300 × ln(its number in the workbook), to the nearest 50. The competitions' own time limits are listed in `scripts/times.mjs`, which writes them into `static/data/papers.json`. Progress is stored in the browser.
+The integrals are in order of difficulty. With `a` easier and `b` harder ones, an integral's rating is about 1736 + 300 × ln(a / b), to the nearest 50 (`src/lib/rating.ts`). The competitions' own time limits are listed in `scripts/times.mjs`, which writes them into `static/data/papers.json`. Progress is stored in the browser.

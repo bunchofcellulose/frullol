@@ -5,6 +5,7 @@
 	import '../app.css';
 	import { afterNavigate } from '$app/navigation';
 	import { page } from '$app/state';
+	import FieldError from '$lib/FieldError.svelte';
 	import Logo from '$lib/Logo.svelte';
 	import { store } from '$lib/store.svelte';
 
@@ -25,6 +26,7 @@
 </script>
 
 <svelte:window onkeydown={(e) => e.key === 'Escape' && (open = false)} />
+<FieldError />
 
 {#snippet items(cls: string)}
 	{#each links as [href, name] (href)}

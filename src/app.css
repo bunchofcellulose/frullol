@@ -299,6 +299,55 @@
 		outline-width: 1px;
 		outline-offset: 0;
 	}
+	.field[aria-invalid] {
+		outline: 1px solid var(--bad);
+	}
+	/* A small button in a row of them. */
+	.tool {
+		display: inline-flex;
+		min-width: 2.2rem;
+		min-height: 2.5rem;
+		align-items: center;
+		justify-content: center;
+		gap: 0.4rem;
+	}
+	/* A hint above a control, shown on hover and keyboard focus, or while it has data-open. */
+	.tip {
+		position: relative;
+	}
+	.tip::after {
+		content: attr(data-tip);
+		position: absolute;
+		z-index: 20;
+		right: 50%;
+		bottom: calc(100% + 0.1rem);
+		transform: translateX(50%);
+		border-radius: 0.4rem;
+		background: var(--fg);
+		padding: 0.2rem 0.6rem;
+		color: var(--bg);
+		font-size: 0.8rem;
+		white-space: nowrap;
+		pointer-events: none;
+		opacity: 0;
+		transition: opacity 0.12s;
+	}
+	.tip[data-open]::after,
+	.tip:focus-visible::after {
+		opacity: 1;
+	}
+	@media (hover: hover) and (pointer: fine) {
+		.tool:hover {
+			color: var(--fg);
+		}
+		.tip:hover::after {
+			opacity: 1;
+			transition-delay: 0.25s;
+		}
+		.tip[data-open]::after {
+			transition-delay: 0s;
+		}
+	}
 	/* .stage-mid sits a little above the middle of the page, and moves up only if what is below it needs the room. */
 	.stage {
 		display: flex;

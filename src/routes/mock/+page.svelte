@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { page } from '$app/state';
-	import { paperName, papers } from '$lib/data';
+	import { link, paperName, papers } from '$lib/data';
 	import { centre } from '$lib/centre';
 	import Question from '$lib/Question.svelte';
 	import Keys from '$lib/Keys.svelte';
@@ -259,7 +259,7 @@
 		{#each m.n as n, i (i)}
 			<li class="border-t py-5">
 				<div class="num flex justify-between text-muted">
-					<span>{i + 1}. <a class="link" href="/i/{n}" target="_blank">No. {n}</a></span>
+					<span>{i + 1}. <a class="link" href={link(n)} target="_blank">No. {n}</a></span>
 					<span>{clock(m.ms[i])}</span>
 				</div>
 				<div class="mt-2 grid items-center gap-x-10 gap-y-2 text-[1.2rem] md:grid-cols-2">

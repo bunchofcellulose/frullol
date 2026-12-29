@@ -1,6 +1,7 @@
 <script lang="ts">
 	import RatingChart from '$lib/RatingChart.svelte';
-	import { clock, PLACEMENT, ratingOf, TOTAL } from '$lib/rating';
+	import { clock, SETTLING, ratingOf, TOTAL } from '$lib/rating';
+	import { link } from '$lib/data';
 	import { store } from '$lib/store.svelte';
 
 	const r = $derived(store.record);
@@ -9,7 +10,7 @@
 	const times = $derived(store.log.flatMap((a) => (a.ms === undefined ? [] : [a.ms])));
 	const best = $derived(r.history.length ? Math.max(...r.history.map((p) => p.rating)) : null);
 
-	const BANDS = [0, 1000, 1500, 1800, 2000, 2200, 2400, 2500, 2600, Infinity];
+	const BANDS = [0, 1000, 1250, 1500, 1750, 2000, 2250, 2500, 2750, 3000, Infinity];
 	const bands = $derived(
 		BANDS.slice(0, -1)
 			.map((lo, i) => {
@@ -57,8 +58,8 @@
 </dl>
 <p class="num mt-3 text-muted">
 	{r.seen.size.toLocaleString('en')} of {TOTAL.toLocaleString('en')} integrals tried.
-	{#if r.rated < PLACEMENT}
-		Your rating moves a lot during the first {PLACEMENT} integrals, then settles.
+	{#if r.rated < SETTLING}
+		Your rating moves a lot during the first {SETTLING} integrals, then settles.
 	{/if}
 </p>
 
@@ -98,7 +99,7 @@
 			<tbody>
 				{#each recent as a (a.i)}
 					<tr>
-						<td><a class="link" href="/i/{a.n}">No. {a.n}</a></td>
+						<td><a class="link" href={link(a.n)}>No. {a.n}</a></td>
 						<td class={a.ok ? 'text-ok' : 'text-bad'}>{a.ok ? 'Solved' : 'Failed'}</td>
 						<td>{signed(a.delta)}</td>
 						<td>{a.ms === undefined ? 'Not timed' : clock(a.ms)}</td>

@@ -1,10 +1,11 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
-	import { inPapers, paperName } from '$lib/data';
+	import { inPapers, link, paperName } from '$lib/data';
 	import Question from '$lib/Question.svelte';
 	import { clock, ratingOf, TOTAL } from '$lib/rating';
 	import SaveButton from '$lib/SaveButton.svelte';
 	import Sources from '$lib/Sources.svelte';
+	import Tools from '$lib/Tools.svelte';
 	import { store } from '$lib/store.svelte';
 
 	let { data } = $props();
@@ -19,9 +20,12 @@
 
 <svelte:head><title>No. {n} | Frullol</title></svelte:head>
 
-<div class="num flex items-baseline gap-4">
-	<h1>No. {n}</h1>
-	<p class="text-muted">Rated {ratingOf(n)}</p>
+<div class="flex flex-wrap items-center justify-between gap-x-6">
+	<div class="num flex items-baseline gap-4">
+		<h1>No. {n}</h1>
+		<p class="text-muted">Rated {ratingOf(n)}</p>
+	</div>
+	<div class="-mx-2 flex items-center gap-2 text-muted sm:gap-3"><Tools {n} /><SaveButton {n} /></div>
 </div>
 
 <div class="flex min-h-[38dvh] flex-col justify-center py-8 text-[1.55rem] sm:text-[2.1rem] short:py-4">
@@ -45,7 +49,6 @@
 			goto('/');
 		}}>Practise with the timer</button
 	>
-	<span class="px-2"><SaveButton {n} label /></span>
 </div>
 
 <section class="part">
@@ -84,6 +87,6 @@
 {/if}
 
 <nav class="num mt-12 flex justify-between text-muted" aria-label="Neighbouring integrals">
-	{#if n > 1}<a class="py-2 hover:text-fg" href="/i/{n - 1}">No. {n - 1}</a>{:else}<span></span>{/if}
-	{#if n < TOTAL}<a class="py-2 hover:text-fg" href="/i/{n + 1}">No. {n + 1}</a>{/if}
+	{#if n > 1}<a class="py-2 hover:text-fg" href={link(n - 1)}>No. {n - 1}</a>{:else}<span></span>{/if}
+	{#if n < TOTAL}<a class="py-2 hover:text-fg" href={link(n + 1)}>No. {n + 1}</a>{/if}
 </nav>

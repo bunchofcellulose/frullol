@@ -5,9 +5,10 @@
 </script>
 
 <button
-	class={['inline-flex shrink-0 min-h-10 min-w-8 items-center justify-center gap-2 hover:text-fg', !on && 'text-muted']}
+	class={['tool shrink-0', !label && 'tip', !on && 'text-muted']}
 	aria-pressed={on}
 	aria-label={label ? undefined : `Save No. ${n}`}
+	data-tip={label ? undefined : on ? 'Saved' : 'Save'}
 	onclick={(e) => {
 		store.toggleSaved(n);
 		if (e.detail) e.currentTarget.blur();

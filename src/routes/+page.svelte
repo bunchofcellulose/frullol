@@ -5,7 +5,9 @@
 	import Question from '$lib/Question.svelte';
 	import SaveButton from '$lib/SaveButton.svelte';
 	import Sources from '$lib/Sources.svelte';
-	import { clock, PLACEMENT, ratingOf } from '$lib/rating';
+	import Tools from '$lib/Tools.svelte';
+	import { link } from '$lib/data';
+	import { clock, ratingOf, SETTLING } from '$lib/rating';
 	import { store } from '$lib/store.svelte';
 
 	$effect(() => {
@@ -18,6 +20,7 @@
 		return () => clearInterval(t);
 	});
 
+	let tools = $state<ReturnType<typeof Tools>>();
 	const n = $derived(store.cur ?? 1);
 	const last = $derived(store.actions.at(-1));
 
@@ -25,8 +28,8 @@
 	// off the page while the next one is already in place underneath, so nothing waits for an animation.
 	type Way = 'solved' | 'failed' | 'skip';
 	type Gone = { id: number; n: number; shown: boolean; way: Way; x: number; y: number };
-	const FAR = 90;
-	let start: { x: number; y: number; id: number } | null = null;
+	const FAR = 56;
+	let start: { x: number; y: number; id: number; card: boolean } | null = null;
 	/** Recent pointer positions, for the speed when it is let go. */
 	let trail: { x: number; y: number; t: number }[] = [];
 	let dx = $state(0);
@@ -37,11 +40,17 @@
 	/** Counts the swipes, so the first integral appears at once and later ones ease in. */
 	let id = $state(0);
 
+	/** Thumbs swipe sideways in an arc, so a slanted swipe counts as sideways up to about 55 degrees. */
 	const way = (x: number, y: number): Way | null =>
-		Math.abs(x) >= Math.abs(y) ? (x > 0 ? 'solved' : x < 0 ? 'failed' : null) : y < 0 ? 'skip' : null;
+		Math.abs(x) * 1.4 >= Math.abs(y) ? (x > 0 ? 'solved' : x < 0 ? 'failed' : null) : y < 0 ? 'skip' : null;
 	const heading = $derived(dragging ? way(dx, dy) : null);
 	/** How far along the swipe is, from 0 to 1. */
 	const pull = $derived(Math.min(1, Math.max(Math.abs(dx), -dy) / FAR));
+	/** Letting go now would count. Phones that can give a short buzz do. */
+	const armed = $derived(heading !== null && pull === 1);
+	$effect(() => {
+		if (armed) navigator.vibrate?.(8);
+	});
 	const colour = (w: Way | null) =>
 		w === 'solved' ? 'var(--ok)' : w === 'failed' ? 'var(--bad)' : 'var(--muted)';
 	const place = (x: number, y: number) => `translate(${x}px, ${y}px) rotate(${x * 0.02}deg)`;
@@ -82,15 +91,20 @@
 
 	function down(e: PointerEvent) {
 		if (start || e.button !== 0) return;
-		start = { x: e.clientX, y: e.clientY, id: e.pointerId };
+		const at = e.target as HTMLElement;
+		// The buttons and links below the integral keep the mouse to themselves. A finger may start on them.
+		const card = !!at.closest('[data-card]');
+		if (!card && e.pointerType === 'mouse') return;
+		start = { x: e.clientX, y: e.clientY, id: e.pointerId, card };
 		trail = [{ x: e.clientX, y: e.clientY, t: performance.now() }];
-		(e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
 	}
 	function move(e: PointerEvent) {
 		if (!start || e.pointerId !== start.id) return;
 		const x = e.clientX - start.x;
 		const y = e.clientY - start.y;
 		if (!dragging && Math.hypot(x, y) < 8) return;
+		// Taken over only now, so that a tap still reaches the button under it.
+		if (!dragging) (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
 		dragging = true;
 		returning = false;
 		dx = x;
@@ -101,8 +115,9 @@
 	}
 	function up(e: PointerEvent) {
 		if (!start || e.pointerId !== start.id) return;
+		const { card } = start;
 		start = null;
-		if (!dragging) return store.reveal();
+		if (!dragging) return card ? store.reveal() : undefined;
 		const w = way(dx, dy);
 		const past = Math.max(Math.abs(dx), -dy);
 		const old = trail[0];
@@ -111,7 +126,7 @@
 		const vy = (e.clientY - old.y) / ms;
 		const speed = w === 'solved' ? vx : w === 'failed' ? -vx : -vy;
 		// Far enough and not on its way back, or a quick flick.
-		if (w && ((past > FAR && speed > -0.2) || (past > 30 && speed > 0.45))) return go(w);
+		if (w && ((past >= FAR && speed > -0.2) || (past > 16 && speed > 0.3))) return go(w);
 		back();
 	}
 	function back() {
@@ -133,6 +148,7 @@
 		else if (e.key === 'ArrowDown') store.reveal();
 		else if (e.key === ' ' && !(e.target as HTMLElement).closest('a, button')) store.reveal();
 		else if (e.key.toLowerCase() === 's' && store.cur) store.toggleSaved(store.cur);
+		else if (e.key.toLowerCase() === 'c') tools?.copyLatex();
 		else if (e.key.toLowerCase() === 'z') store.undo();
 		else return;
 		e.preventDefault();
@@ -176,19 +192,19 @@
 {/snippet}
 
 {#if store.cur}
+	<!-- A swipe can start anywhere below the header. A tap shows the answer only on the integral. -->
 	<!-- svelte-ignore a11y_no_static_element_interactions -->
 	<div
-		class={[
-			'relative flex flex-1 cursor-grab flex-col select-none',
-			scrolls ? 'touch-pan-y' : 'touch-none',
-			dragging && 'cursor-grabbing'
-		]}
-		data-card
-		{@attach centre}
+		class={['swipe flex flex-1 flex-col', scrolls ? 'touch-pan-y' : 'touch-none']}
 		onpointerdown={down}
 		onpointermove={move}
 		onpointerup={up}
 		onpointercancel={back}
+	>
+	<div
+		class={['relative flex flex-1 cursor-grab flex-col select-none', dragging && 'cursor-grabbing']}
+		data-card
+		{@attach centre}
 	>
 		<div
 			class={['flex flex-1 flex-col', returning && 'transition-[transform,color] duration-500 ease-[cubic-bezier(0.2,0.9,0.3,1)]']}
@@ -213,24 +229,21 @@
 	{#snippet choice(w: Way, name: string)}
 		<button
 			class={['btn min-h-12', w === 'solved' && 'btn-ok', w === 'failed' && 'btn-bad']}
-			style:background={heading === w && pull === 1 ? colour(w) : undefined}
-			style:color={heading === w && pull === 1 ? 'var(--bg)' : undefined}
+			style:background={heading === w && armed ? colour(w) : undefined}
+			style:color={heading === w && armed ? 'var(--bg)' : undefined}
 			onclick={press(() => go(w))}>{name}</button
 		>
 	{/snippet}
-	<!-- On a phone the last result goes on the line above, which is kept free so nothing moves when it appears. -->
-	<div class="num mx-auto mb-2 flex w-full max-w-lg items-end justify-between gap-4">
-		<div class="flex min-h-[2.9rem] flex-wrap-reverse content-start items-baseline gap-x-4 sm:min-h-0">
-			<p>
-				Rating {store.record.rating}
-				{#if store.record.rated < PLACEMENT}
-					<span class="text-muted">(placement, {store.record.rated} of {PLACEMENT})</span>
-				{/if}
-			</p>
+	<div class="num mx-auto mb-2 flex w-full max-w-lg items-baseline justify-between gap-4 max-sm:text-[0.9rem] max-sm:text-muted">
+		<div class="flex min-w-0 items-baseline gap-x-4">
+			<p>Rating {store.record.rating}</p>
 			{#if last}
 				<p class="text-[0.85rem] text-muted">
-					<a class="link" href="/i/{last.n}">No. {last.n}</a>
-					{last.kind}{last.kind === 'skipped' ? '' : last.rated ? `, ${signed(last.delta)}` : ', not rated again'}.
+					<span class="max-sm:hidden">
+						<a class="link" href={link(last.n)}>No. {last.n}</a>
+						{last.kind}{last.kind === 'skipped' ? '' : last.rated ? `, ${signed(last.delta)}` : ', not rated again'}.
+					</span>
+					{#if last.rated}<span class={['sm:hidden', last.kind === 'solved' ? 'text-ok' : 'text-bad']}>{signed(last.delta)}</span>{/if}
 					<button class="link -my-2 px-1 py-2 text-fg" onclick={press(() => store.undo())}>Undo</button>
 				</p>
 			{/if}
@@ -245,22 +258,20 @@
 		{@render choice('solved', 'Solved')}
 	</div>
 
-	<div class="mx-auto mt-3 flex w-full max-w-lg items-start justify-between gap-6 text-[0.85rem] text-muted">
-		<div class="num min-w-0 pt-2">
-			<p>No. {n}, rated {ratingOf(n)}</p>
-			<!-- Always two lines high, so the buttons stay where they are. -->
-			<p class="line-clamp-2 h-[2.9em]">Source: <Sources {n} max={2} /></p>
-			{#if store.record.rated < PLACEMENT}
-				<p class="mt-2 can-hover:hidden">
-					Swipe right for solved, left for failed{scrolls ? '' : ', up to skip'}.
-				</p>
-			{/if}
+	<div class="mx-auto mt-2 flex w-full max-w-lg items-center justify-between gap-3 sm:items-start text-[0.85rem] text-muted sm:gap-6">
+		<div class="num min-w-0 leading-snug sm:pt-[0.6rem] sm:leading-[inherit]">
+			<p>
+				<a class="hover:text-fg" href={link(n)}>No. {n}<span class="max-sm:hidden">, rated {ratingOf(n)}</span></a>
+			</p>
+			<p class="sm:hidden">Rated {ratingOf(n)}</p>
+			<!-- Always two lines high, so the buttons stay where they are. On a phone the source is on the integral's page. -->
+			<p class="line-clamp-2 h-[2.9em] max-sm:hidden">Source: <Sources {n} max={2} /></p>
 		</div>
-		<div class="flex shrink-0 items-start gap-5">
+		<div class="-mr-2 flex shrink-0 items-center gap-1 sm:gap-2">
 			<button
-				class={['hidden min-h-10 min-w-8 items-center justify-center hover:text-fg can-hover:inline-flex', store.showKeys && 'text-fg']}
+				class={['tool tip hidden can-hover:inline-flex', store.showKeys && 'text-fg']}
 				aria-label="Keyboard shortcuts"
-				title="Keyboard shortcuts"
+				data-tip="Keyboard shortcuts"
 				aria-expanded={store.showKeys}
 				onclick={press(() => store.toggleKeys())}
 			>
@@ -269,9 +280,15 @@
 					<path d="M4.5 4.7H4.6M8.8 4.7H8.9M13.1 4.7H13.2M17.4 4.7H17.5M6.5 10.3H15.5" stroke-width="1.7" />
 				</svg>
 			</button>
-			<SaveButton {n} label />
+			<Tools bind:this={tools} {n} />
+			<SaveButton {n} />
 		</div>
 	</div>
+	{#if store.record.rated < SETTLING}
+		<p class="mt-1 text-center text-[0.85rem] text-muted can-hover:hidden">
+			Swipe right for solved, left for failed{scrolls ? '' : ', up to skip'}.
+		</p>
+	{/if}
 	{#if store.showKeys}
 		<div class="mx-auto mt-1 -mb-4 hidden w-full max-w-lg can-hover:block">
 			<Keys
@@ -281,9 +298,11 @@
 					[['→'], 'solved'],
 					[['↓'], 'answer'],
 					[['S'], 'save'],
+					[['C'], 'LaTeX'],
 					[['Z'], 'undo']
 				]}
 			/>
 		</div>
 	{/if}
+	</div>
 {/if}

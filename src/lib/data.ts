@@ -1,4 +1,6 @@
 export type Integral = {
+	/** permanent id. The number of an integral changes when others are added before it, this does not. */
+	i: number;
 	q: string;
 	a: string;
 	/** the answer is text with maths between dollar signs */
@@ -27,6 +29,21 @@ export let integrals: Integral[] = [];
 export let papers: Paper[] = [];
 export let labels: Label[] = [];
 export const inPapers = new Map<number, Paper[]>();
+const numbers = new Map<number, number>();
+
+export const idOf = (n: number) => integrals[n - 1].i;
+/** The number an integral has now, from its id. */
+export const numberOf = (id: unknown) => numbers.get(id as number);
+
+/** The page of an integral. It carries the id too, so that the link keeps working when the numbers shift. */
+export const link = (n: number) => `/i/${n}-${idOf(n).toString(36)}`;
+/** Finds the integral a link points to. A plain number is taken as the number it has now. */
+export function fromLink(s: string): number | undefined {
+	const m = /^(\d+)(?:-([0-9a-z]+))?$/.exec(s);
+	if (!m) return;
+	const n = m[2] ? numberOf(parseInt(m[2], 36)) : Number(m[1]);
+	return n && n <= integrals.length ? n : undefined;
+}
 
 let loading: Promise<void> | undefined;
 
@@ -40,6 +57,7 @@ export function loadData(fetcher: typeof fetch): Promise<void> {
 			})
 		);
 		integrals = i;
+		integrals.forEach((x, k) => numbers.set(x.i, k + 1));
 		papers = p.papers;
 		labels = p.labels;
 		for (const paper of papers)
