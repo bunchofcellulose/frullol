@@ -1,0 +1,378 @@
+@import 'tailwindcss';
+
+@custom-variant short (@media (max-height: 500px));
+@custom-variant can-hover (@media (hover: hover) and (pointer: fine));
+
+/* Each theme sets six colours. The picker in settings previews them by putting data-theme on a swatch. */
+:root,
+[data-theme='white'] {
+	color-scheme: light;
+	--bg: #ffffff;
+	--fg: #111111;
+	--muted: #666666;
+	--line: #d9d9d9;
+	--ok: #1a7340;
+	--bad: #b3261e;
+}
+[data-theme='dark'] {
+	color-scheme: dark;
+	--bg: #121212;
+	--fg: #ececec;
+	--muted: #9b9b9b;
+	--line: #333333;
+	--ok: #7cc492;
+	--bad: #ee8f86;
+}
+@media (prefers-color-scheme: dark) {
+	:root:not([data-theme]) {
+		color-scheme: dark;
+		--bg: #121212;
+		--fg: #ececec;
+		--muted: #9b9b9b;
+		--line: #333333;
+		--ok: #7cc492;
+		--bad: #ee8f86;
+	}
+}
+[data-theme='sepia'] {
+	color-scheme: light;
+	--bg: #f6efdf;
+	--fg: #3a2f22;
+	--muted: #75664f;
+	--line: #ddd0b5;
+	--ok: #4d6b1f;
+	--bad: #a1361f;
+}
+[data-theme='solarized-light'] {
+	color-scheme: light;
+	--bg: #fdf6e3;
+	--fg: #073642;
+	--muted: #5b6e75;
+	--line: #e0d9c3;
+	--ok: #5f6e00;
+	--bad: #c02a27;
+}
+[data-theme='solarized-dark'] {
+	color-scheme: dark;
+	--bg: #002b36;
+	--fg: #eee8d5;
+	--muted: #93a1a1;
+	--line: #164550;
+	--ok: #a3b52a;
+	--bad: #f2817e;
+}
+[data-theme='gruvbox-light'] {
+	color-scheme: light;
+	--bg: #fbf1c7;
+	--fg: #3c3836;
+	--muted: #6d6158;
+	--line: #dccda3;
+	--ok: #6a660b;
+	--bad: #9d0006;
+}
+[data-theme='gruvbox-dark'] {
+	color-scheme: dark;
+	--bg: #282828;
+	--fg: #ebdbb2;
+	--muted: #a89984;
+	--line: #47413d;
+	--ok: #b8bb26;
+	--bad: #fb7a6a;
+}
+[data-theme='catppuccin-latte'] {
+	color-scheme: light;
+	--bg: #eff1f5;
+	--fg: #4c4f69;
+	--muted: #5f6278;
+	--line: #ccd0da;
+	--ok: #2c7a1c;
+	--bad: #c20d36;
+}
+[data-theme='catppuccin-mocha'] {
+	color-scheme: dark;
+	--bg: #1e1e2e;
+	--fg: #cdd6f4;
+	--muted: #a6adc8;
+	--line: #3b3c50;
+	--ok: #a6e3a1;
+	--bad: #f38ba8;
+}
+[data-theme='rose-pine-dawn'] {
+	color-scheme: light;
+	--bg: #faf4ed;
+	--fg: #464261;
+	--muted: #6e6a86;
+	--line: #dfdad9;
+	--ok: #286983;
+	--bad: #a8486a;
+}
+[data-theme='rose-pine'] {
+	color-scheme: dark;
+	--bg: #191724;
+	--fg: #e0def4;
+	--muted: #908caa;
+	--line: #35314a;
+	--ok: #9ccfd8;
+	--bad: #eb6f92;
+}
+[data-theme='nord'] {
+	color-scheme: dark;
+	--bg: #2e3440;
+	--fg: #eceff4;
+	--muted: #aab4c5;
+	--line: #475064;
+	--ok: #a3be8c;
+	--bad: #e59aa1;
+}
+[data-theme='dracula'] {
+	color-scheme: dark;
+	--bg: #282a36;
+	--fg: #f8f8f2;
+	--muted: #a3adcf;
+	--line: #44475a;
+	--ok: #50fa7b;
+	--bad: #ff7b7b;
+}
+[data-theme='tokyo-night'] {
+	color-scheme: dark;
+	--bg: #1a1b26;
+	--fg: #c0caf5;
+	--muted: #8c95bd;
+	--line: #343850;
+	--ok: #9ece6a;
+	--bad: #f7768e;
+}
+[data-theme='one-dark'] {
+	color-scheme: dark;
+	--bg: #282c34;
+	--fg: #dcdfe4;
+	--muted: #a0a6b2;
+	--line: #414753;
+	--ok: #98c379;
+	--bad: #ec8790;
+}
+[data-theme='everforest'] {
+	color-scheme: dark;
+	--bg: #2d353b;
+	--fg: #d3c6aa;
+	--muted: #a2aea2;
+	--line: #475258;
+	--ok: #a7c080;
+	--bad: #ec8f90;
+}
+
+@theme inline {
+	--color-bg: var(--bg);
+	--color-fg: var(--fg);
+	--color-muted: var(--muted);
+	--color-line: var(--line);
+	--color-ok: var(--ok);
+	--color-bad: var(--bad);
+	--color-tint: var(--tint);
+	--font-serif: 'Libertinus Serif', 'Latin Modern Roman', Georgia, serif;
+}
+
+@layer base {
+	/* On every themed element, so that the previews in settings get their own tint. */
+	:root,
+	[data-theme] {
+		--tint: color-mix(in srgb, var(--fg) 6%, var(--bg));
+	}
+	/* The page's own text colour, for the outline round the chosen theme preview. */
+	:root {
+		--ring: var(--fg);
+	}
+	html {
+		font-size: 18px;
+		-webkit-text-size-adjust: 100%;
+	}
+	body {
+		background: var(--bg);
+		color: var(--fg);
+		font-family: var(--font-serif);
+		line-height: 1.45;
+		overflow-x: clip;
+	}
+	*,
+	::before,
+	::after {
+		border-color: var(--line);
+	}
+	h1 {
+		font-size: 1.9rem;
+		line-height: 1.15;
+		letter-spacing: -0.01em;
+	}
+	h2 {
+		font-size: 1.2rem;
+		line-height: 1.3;
+	}
+	button,
+	a,
+	label {
+		touch-action: manipulation;
+	}
+	button,
+	summary {
+		cursor: pointer;
+	}
+	button:disabled {
+		cursor: default;
+		opacity: 0.4;
+	}
+	:focus-visible {
+		outline: 2px solid var(--fg);
+		outline-offset: 2px;
+	}
+	th {
+		font-weight: 400;
+		color: var(--muted);
+		text-align: left;
+	}
+	td,
+	th {
+		padding: 0.45rem 1.25rem 0.45rem 0;
+		vertical-align: middle;
+	}
+	td {
+		border-top: 1px solid var(--line);
+	}
+}
+
+@layer components {
+	.btn {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		border-radius: 0.5rem;
+		background: var(--tint);
+		padding: 0.4rem 1.1rem;
+		min-height: 2.6rem;
+		transition: background-color 0.15s;
+	}
+	.btn-main {
+		background: var(--fg);
+		color: var(--bg);
+	}
+	.btn-ok {
+		--c: var(--ok);
+	}
+	.btn-bad {
+		--c: var(--bad);
+	}
+	.btn-ok,
+	.btn-bad {
+		background: color-mix(in srgb, var(--c) 11%, var(--bg));
+		color: color-mix(in srgb, var(--c) 66%, var(--fg));
+	}
+	@media (hover: hover) {
+		.btn:hover:not(:disabled) {
+			background: color-mix(in srgb, var(--fg) 13%, var(--bg));
+		}
+		.btn-ok:hover:not(:disabled),
+		.btn-bad:hover:not(:disabled) {
+			background: color-mix(in srgb, var(--c) 15%, var(--bg));
+		}
+		.btn-main:hover:not(:disabled) {
+			background: color-mix(in srgb, var(--fg) 85%, var(--bg));
+		}
+	}
+	.field {
+		border-radius: 0.5rem;
+		background: var(--tint);
+		color: var(--fg);
+		padding: 0.4rem 0.7rem;
+		min-height: 2.6rem;
+		max-width: 100%;
+	}
+	/* The browser's own up and down buttons do not follow the theme. The arrow keys still work. */
+	.field[type='number'] {
+		appearance: textfield;
+		-moz-appearance: textfield;
+	}
+	.field::-webkit-inner-spin-button,
+	.field::-webkit-outer-spin-button {
+		appearance: none;
+		margin: 0;
+	}
+	input.field:focus-visible {
+		outline-width: 1px;
+		outline-offset: 0;
+	}
+	/* .stage-mid sits a little above the middle of the page, and moves up only if what is below it needs the room. */
+	.stage {
+		display: flex;
+		flex: 1 1 auto;
+		flex-direction: column;
+	}
+	.stage::before {
+		content: '';
+		flex: 0 1 var(--lift, 0px);
+	}
+	.stage-side {
+		flex: 1 1 0;
+	}
+	.stage-mid {
+		flex: none;
+	}
+	.link {
+		text-decoration: underline;
+		text-decoration-color: color-mix(in srgb, currentColor 35%, transparent);
+		text-decoration-thickness: 1px;
+		text-underline-offset: 0.2em;
+	}
+	.link:hover {
+		text-decoration-color: currentColor;
+	}
+	/* A part of a page. On wide screens its heading sits in the margin. */
+	.part {
+		display: grid;
+		gap: 0.75rem 3rem;
+		margin-top: 2.75rem;
+	}
+	@media (min-width: 56rem) {
+		.part {
+			grid-template-columns: 11rem minmax(0, 46rem);
+		}
+	}
+	.part > * {
+		min-width: 0;
+	}
+}
+
+.katex {
+	font-size: 1em;
+	white-space: nowrap;
+}
+/* Answers are smaller and a little dimmer than the integrals. */
+.soln {
+	color: color-mix(in srgb, currentColor 78%, var(--bg));
+	font-size: 0.85em;
+}
+.num {
+	font-variant-numeric: tabular-nums;
+}
+
+.arrive {
+	animation: arrive 0.4s 0.36s cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+}
+@keyframes arrive {
+	from {
+		opacity: 0;
+		transform: scale(0.96);
+	}
+}
+.answer {
+	animation: answer 0.2s ease-out;
+}
+@keyframes answer {
+	from {
+		opacity: 0;
+	}
+}
+@media (prefers-reduced-motion: reduce) {
+	.arrive,
+	.answer {
+		animation: none;
+	}
+}
