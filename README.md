@@ -1,6 +1,14 @@
 # Frullol
 
-Integration bee practice. 6,767 integrals from the integration workbook.
+Integration bee practice. 6,767 integrals from the integration workbook. https://frullol.vercel.app
+
+## Android widget
+
+<img src="static/widget.svg" alt="The widget, with two integrals" width="374">
+
+Integrals on your Home screen, with new ones every four hours. Tap one to open it in Frullol. It needs the Claude app and Android 12 or later: open [the widget](https://claude.ai/artifact/FenQ8qGzYt44EB7hfvQhhT) on your phone and tap Add to home screen. Its source is in `widget/`.
+
+## Development
 
     bun install
     bun run dev      # http://localhost:5180

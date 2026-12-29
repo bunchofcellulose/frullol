@@ -1,0 +1,25 @@
+{
+ "harness": "2.0",
+ "platform": "android",
+ "name": "Frullol Integrals",
+ "prompt": "on my phone can u make a widget out of this app (Frullol, integration bee practice). i want the integral to be one row spanning all columns. just keep integrals; clicking widget opens the app where i can have buttons etc",
+ "look": {
+  "level": 2,
+  "style": "Full row integral",
+  "move": "symbol",
+  "idea": "The next integral to solve",
+  "hero": "the integral",
+  "palette": "white, #111111 ink, dark twin #111111 and #EEEEEE",
+  "type": "real maths outlines alone",
+  "archetype": "headline"
+ },
+ "hosts": [],
+ "connector": null,
+ "updates": [
+  {
+   "kind": "clock",
+   "origin": "inferred",
+   "every": 240
+  }
+ ]
+}

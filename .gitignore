@@ -6,3 +6,5 @@ node_modules
 .env.*
 vite.config.ts.timestamp-*
 .claude
+.vercel
+.env*

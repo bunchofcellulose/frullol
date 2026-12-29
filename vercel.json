@@ -1,0 +1,6 @@
+{
+	"framework": null,
+	"buildCommand": "bun run build",
+	"outputDirectory": "build",
+	"rewrites": [{ "source": "/((?!_app/|data/).*)", "destination": "/index.html" }]
+}
