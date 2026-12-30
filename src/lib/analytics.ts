@@ -1,5 +1,5 @@
 /** Google Analytics measurement ID, G-XXXXXXXXXX. Nothing is loaded while it is empty. */
-export const ID: string = '';
+export const ID: string = 'G-ZMQB3MKFR0';
 
 /** Counts visits on the live site only. Google's script follows moves between pages by itself. */
 export function analytics() {
