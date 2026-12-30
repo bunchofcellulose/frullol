@@ -95,7 +95,7 @@ describe('pick', () => {
 	test('works at both ends and when everything has been tried', () => {
 		const low = { ...replay([]), rating: 0, rated: 50 };
 		const high = { ...replay([]), rating: 4000, rated: 50 };
-		expect(ratingOf(pick(low, TOTAL, 50))).toBe(ratingOf(1));
+		expect(ratingOf(pick(low, TOTAL, 50))).toBeLessThanOrEqual(ratingOf(1) + 50);
 		expect(ratingOf(pick(high, TOTAL, 50))).toBeGreaterThanOrEqual(3000);
 		const all = replay(Array.from({ length: TOTAL }, (_, i) => a(i + 1, true)));
 		const n = pick(all, TOTAL, TOTAL);

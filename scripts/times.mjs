@@ -61,7 +61,13 @@ const rules = [
 	['UK University', /2024|2025/, /^Round 2 relay/, total(45)],
 	['UK University', /2021|2024|2025/, /^Round 2( group, SG paper)?$/, total(60)],
 	['UK University', /./, /chainlink$/, total(120)],
-	['UK University', /./, /dichotomy$/, total(80)]
+	['UK University', /./, /dichotomy$/, total(80)],
+
+	['Tel Aviv University', /./, /^Qualifying round$/, total(30)],
+	['Tel Aviv University', /./, /^Group stage$/, each(3)],
+	['Tel Aviv University', /./, /^Final$/, mixed(18, 3, 5)],
+	['Integration Bee question booklet by Daya Singh', /^$/, /./, total(150)],
+	['Trento', /./, /./, total(180)]
 ];
 
 const used = new Set();

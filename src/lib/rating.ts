@@ -10,7 +10,7 @@ export type Attempt = {
 };
 
 /** Number of integrals. */
-export const TOTAL = 7375;
+export const TOTAL = 7530;
 export const START = 1200;
 /** The user's own rating moves faster over this many integrals. */
 export const SETTLING = 10;
