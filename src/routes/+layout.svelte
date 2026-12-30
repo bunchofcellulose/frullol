@@ -40,13 +40,14 @@
 			onclick={() => (open = false)}>{name}</a
 		>
 	{/each}
+	<a href="https://github.com/bunchofcellulose/frullol" class={[cls, 'text-muted hover:text-fg']}>GitHub</a>
 {/snippet}
 
 <!-- Clipped so that an integral swiped off the side does not make the page scroll. -->
 <div class="flex min-h-dvh flex-col overflow-clip">
 	<header class="relative z-20 mx-auto flex w-full max-w-6xl items-center justify-between px-5 py-2 sm:px-8 sm:py-4 short:py-1">
 		<a href="/" class="flex items-center gap-2 py-1 text-[1.35rem]"><Logo size={28} />Frullol</a>
-		<nav class="hidden gap-x-6 md:flex" aria-label="Pages">{@render items('py-2')}</nav>
+		<nav class="hidden gap-x-4 md:flex lg:gap-x-6" aria-label="Pages">{@render items('py-2')}</nav>
 		<button
 			class="-mr-3 min-h-11 px-3 md:hidden"
 			aria-expanded={open}
